@@ -38,8 +38,9 @@ try {
   await page.waitForSelector('[data-animate="on"]');
   check('keyboard can resume animation', true);
   await page.screenshot({ path: path.join(captures, 'about-en.png'), fullPage: true });
-  await page.goto(origin + '/ko/', { waitUntil: 'networkidle' });
-  check('profile retains all achievements and posts', await page.locator('.profile-card li').count() === 5 && await page.locator('.post-card').count() === 79);
+  await page.goto(origin + '/ko/#gui', { waitUntil: 'networkidle' });
+  const posts = JSON.parse(await page.locator('[data-terminal-index]').textContent());
+  check('profile retains all achievements and posts', await page.locator('.profile-card li').count() === 5 && await page.locator('.post-card').count() === posts.length);
   check('offscreen mascot is paused', await page.locator('[data-mascot]').getAttribute('data-animate') === 'off');
   await page.locator('.profile-card').scrollIntoViewIfNeeded();
   await page.waitForSelector('[data-animate="on"]');

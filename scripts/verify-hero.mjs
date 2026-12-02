@@ -11,6 +11,11 @@ const captureDir = await fs.mkdtemp(path.join(os.tmpdir(), 'whrds-three-qa-'));
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const report = { captures: captureDir, errors: [], checks: [] };
 const check = (name, value) => { assert.ok(value, name); report.checks.push(name); };
+async function showHardware(page, state = 'ready') {
+  if (await page.locator('#gui').isHidden()) await page.locator('.terminal-scroll').click();
+  await page.locator('[data-three-stage]').scrollIntoViewIfNeeded();
+  await page.waitForSelector(`[data-hardware][data-state="${state}"]`, { timeout: 90000 });
+}
 const canvasPixels = page => page.locator('[data-three-stage] canvas').evaluate(canvas => {
   const sample = document.createElement('canvas'); sample.width = sample.height = 96;
   const context = sample.getContext('2d'); context.drawImage(canvas, 0, 0, 96, 96);
@@ -37,11 +42,13 @@ try {
   page.on('pageerror', (error) => report.errors.push(error.message));
   await page.addInitScript(() => { localStorage.setItem('theme', 'light'); });
   await page.goto(origin + '/ko/', { waitUntil: 'networkidle' });
-  await page.waitForSelector('[data-hardware][data-state="ready"]', { timeout: 90000 });
+  await showHardware(page);
   await page.waitForTimeout(800);
   check('reduced motion disables auto-rotation', await page.locator('[data-motion]').getAttribute('aria-pressed') === 'false');
   check('Korean headline preserved', (await page.locator('h1').textContent()) === '끄저끄적 작성 중...');
-  check('all posts preserved', await page.locator('.post-card').count() === 79);
+  const entries = JSON.parse(await page.locator('[data-terminal-index]').textContent());
+  const categoryCount = new Set(entries.map(entry => entry.dir)).size;
+  check('post list matches the terminal index', await page.locator('.post-card').count() === entries.length);
   report.renderer = await page.locator('[data-hardware]').evaluate((el) => ({ drawCalls: el.dataset.renderCalls, triangles: el.dataset.triangles, canvas: [el.querySelector('canvas').width, el.querySelector('canvas').height] }));
   await page.screenshot({ path: path.join(captureDir, 'desktop.png') });
   const assembledImage = await page.locator('[data-three-stage]').screenshot();
@@ -113,7 +120,7 @@ try {
   await page.locator('[data-reset]').click();
   await page.locator('[data-theme-toggle]').click();
   check('dark theme still works', await page.locator('html').getAttribute('data-theme') === 'dark');
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('[data-three-stage]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
   const alpha = await page.locator('[data-three-stage] canvas').evaluate((canvas) => {
     const gl = canvas.getContext('webgl2'); const pixel = new Uint8Array(4);
@@ -123,19 +130,19 @@ try {
   check('idle canvas retains model after theme change and scroll return', alpha > 0);
   await page.screenshot({ path: path.join(captureDir, 'dark.png') });
   await page.locator('.language-switch a[lang="en"]').click();
-  await page.waitForSelector('[data-state="ready"]', { timeout: 90000 });
+  await showHardware(page);
   check('English controls translated', await page.locator('[data-explode]').textContent() === 'Explode');
   await page.locator('button[data-model="firmware"]').click();
   await page.waitForSelector('[data-hardware][data-model="firmware"]');
   check('English model descriptions translated', (await page.locator('[data-model-detail]').textContent()).includes('silicon die'));
   check('English model picker labels translated', (await page.locator('button[data-model="memory"]').textContent()).includes('Memory'));
   await page.goto(origin + '/ko/categories/');
-  check('category pages intact', await page.locator('.category-card').count() === 8);
+  check('category pages intact', await page.locator('.category-card').count() === categoryCount);
   check('3D bundle absent on category pages', await page.evaluate(() => !performance.getEntriesByType('resource').some((r) => r.name.includes('hero3d.js'))));
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   mobile.on('pageerror', (error) => report.errors.push(error.message));
   await mobile.goto(origin + '/ko/', { waitUntil: 'networkidle' });
-  await mobile.waitForSelector('[data-state="ready"]', { timeout: 90000 });
+  await showHardware(mobile);
   check('mobile has no horizontal overflow', await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await mobile.screenshot({ path: path.join(captureDir, 'mobile.png') });
   const touch = await mobile.context().newCDPSession(mobile);
@@ -181,13 +188,14 @@ try {
     HTMLCanvasElement.prototype.getContext = function (type, ...args) { return type.startsWith('webgl') ? null : original.call(this, type, ...args); };
   });
   await fallback.goto(origin + '/ko/');
-  await fallback.waitForSelector('[data-state="fallback"]');
-  check('WebGL failure preserves posts', await fallback.locator('.post-card').count() === 79);
+  await showHardware(fallback, 'fallback');
+  check('WebGL failure preserves posts', await fallback.locator('.post-card').count() === entries.length);
   check('WebGL fallback hides model picker', !await fallback.locator('[data-model-picker]').isVisible());
   if (!capturePoster) check('fallback poster loads', await fallback.locator('.hardware-poster').evaluate((img) => img.complete && img.naturalWidth > 0));
   const saver = await browser.newPage();
   await saver.addInitScript(() => { Object.defineProperty(navigator, 'connection', { value: { saveData: true } }); });
-  await saver.goto(origin + '/ko/', { waitUntil: 'networkidle' });
+  await saver.goto(origin + '/ko/#gui', { waitUntil: 'networkidle' });
+  await saver.locator('[data-three-stage]').scrollIntoViewIfNeeded();
   check('data saver does not download 3D automatically', await saver.evaluate(() => !performance.getEntriesByType('resource').some((r) => r.name.includes('hero3d.js'))));
   await saver.locator('[data-load-three]').click();
   await saver.waitForSelector('[data-state="ready"]', { timeout: 90000 });

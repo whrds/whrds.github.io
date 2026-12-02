@@ -6,6 +6,7 @@ import MarkdownIt from 'markdown-it';
 import { build as bundle } from 'esbuild';
 import { highlightMarkdownCode } from './syntax-highlighting.mjs';
 import { renderArticleContent, renderArticleToc } from './article-toc.mjs';
+import { terminalHome } from './terminal-home.mjs';
 import { subscribeButton, subscribeCard, viewCount, siteDialogs, counterNotice } from './site-features.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -16,6 +17,14 @@ const outDir = path.join(root, 'docs');
 const siteUrl = (process.env.SITE_URL || 'https://whrds.github.io').replace(/\/$/, '');
 const md = new MarkdownIt({ html: false, linkify: true, typographer: true, highlight: highlightMarkdownCode });
 let assetVersion = '';
+let terminalVersion = '';
+const themeBootstrap = `try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#edf0f3'}}catch(e){}`;
+const themeHash = createHash('sha256').update(themeBootstrap).digest('base64');
+const homePolicy = [
+  `script-src 'self' 'sha256-${themeHash}'`, "script-src-attr 'none'", "object-src 'none'",
+  "base-uri 'none'", "form-action 'none'", "frame-src 'none'",
+  "connect-src 'self'" + (viewsEnabled ? ' ' + new URL(features.views.endpoint).origin : '')
+].join('; ');
 
 const copy = {
   ko: {
@@ -131,21 +140,24 @@ function layout({ lang, title, description, route, alternate, body, active = 'no
   const countViews = viewsEnabled && route !== '/404.html';
   const pageTitle = title ? `${escapeHtml(title)} · whrds.log` : 'whrds.log';
   const canonical = absolute(route);
+  const terminalAssets = route === `/${lang}/` ? `
+  <link rel="stylesheet" href="/assets/terminal.css?v=${terminalVersion}">
+  <script type="module" src="/assets/terminal.js?v=${terminalVersion}"></script>` : '';
   const counterPage = absolute(countKey ? `/posts/${encodeURIComponent(countKey)}/` : route.replace(/^\/(ko|en)(?=\/)/, '') || '/');
   const altLang = lang === 'ko' ? 'en' : 'ko';
   const altRoute = alternate || `/${altLang}/`;
-  const jsonLd = type === 'article' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, datePublished: date, inLanguage: lang, url: canonical, author: { '@type': 'Person', name: 'whrds' } })}</script>` : '';
+  const jsonLd = type === 'article' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, datePublished: date, inLanguage: lang, url: canonical, author: { '@type': 'Person', name: 'whrds' } }).replaceAll('<', '\\u003c')}</script>` : '';
   return `<!doctype html>
 <html lang="${lang}" data-theme="dark"><head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">${terminalAssets ? `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(homePolicy)}">` : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${pageTitle}</title><meta name="description" content="${escapeHtml(description || t.siteDescription)}">
   <meta name="theme-color" content="#101215"><link rel="canonical" href="${canonical}">
   <link rel="alternate" hreflang="${lang}" href="${canonical}"><link rel="alternate" hreflang="${altLang}" href="${absolute(altRoute)}">
   <link rel="alternate" type="application/rss+xml" title="whrds.log · ${lang.toUpperCase()}" href="/${lang}/feed.xml">
   <meta property="og:type" content="${type}"><meta property="og:title" content="${pageTitle}"><meta property="og:description" content="${escapeHtml(description || t.siteDescription)}"><meta property="og:url" content="${canonical}">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css?v=${assetVersion}"><link rel="stylesheet" href="/assets/site-tools.css?v=${assetVersion}">
-  <script>try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#edf0f3'}}catch(e){}</script>
-${jsonLd}
+  <script>${themeBootstrap}</script>
+${jsonLd}${terminalAssets}
 </head><body${countViews ? ` data-view-endpoint="${escapeHtml(features.views.endpoint)}" data-view-page="${escapeHtml(counterPage)}"` : ''}>
   <a class="skip-link" href="#main">${lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
   ${header(lang, altRoute, active)}
@@ -187,6 +199,10 @@ function mascot(lang, variant = 'profile') {
 function homePage(lang, posts) {
   const t = copy[lang];
   const ko = lang === 'ko';
+  const entries = posts.map(post => ({
+    dir: categoryMeta(post.data.category).slug, slug: post.slug,
+    title: post.data.title, url: routeFor(post)
+  }));
   const body = `<section class="hero hero-hardware"><div class="shell hero-topline" aria-hidden="true"><span>FIELD NOTES / ZZoMb1E</span><span>REVERSE ENGINEERING &amp; SYSTEMS</span></div><div class="shell hero-grid"><div class="hero-editorial"><p class="eyebrow">${t.eyebrow}</p><h1>${t.headline}</h1><p class="hero-copy">${t.intro}</p><div class="hero-meta">${topics[lang].map((x) => `<span class="pill">${x}</span>`).join('')}</div><div class="hero-actions"><a class="hero-primary" href="#notes">${ko ? '기록 살펴보기' : 'Explore the notes'} <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="/${lang}/categories/">${t.allCategories} <span aria-hidden="true">→</span></a></div><p class="hero-footnote">ZZoMb1E <span aria-hidden="true">/</span> BREAK THINGS. UNDERSTAND MORE.</p></div>
   <figure class="hardware" data-hardware data-state="poster" aria-label="${ko ? '기판, 메모리, 펌웨어, NAS 인터랙티브 3D 컬렉션' : 'Interactive hardware collection: board, memory, firmware and NAS'}">
     <div class="hardware-stage" data-three-stage>
@@ -205,7 +221,10 @@ function homePage(lang, posts) {
   </figure></div><div class="shell archive-ledger"><div><strong>${String(posts.length).padStart(2, '0')}</strong><span>${ko ? '개의 기록' : 'FIELD NOTES'}</span></div><div><strong>${String(categoriesFor(posts).length).padStart(2, '0')}</strong><span>${ko ? '개 카테고리' : 'CATEGORIES'}</span></div><div><strong>KO / EN</strong><span>${ko ? '두 언어로 기록' : 'TWO LANGUAGES'}</span></div><p>OBSERVE. VERIFY. DOCUMENT.</p></div></section>
   <div class="shell content-grid" id="notes"><section><div class="section-head"><h2>${t.latest}</h2><span>${posts.length} ${t.articles}</span></div><div class="post-list">${postCards(lang, posts)}</div></section>
   <aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">${ko ? '연구자 프로필' : 'RESEARCHER PROFILE'}</p><div class="profile-card">${mascot(lang)}<strong>${t.profileTitle}</strong><p class="profile-caption">SECURITY RESEARCHER / FIELD NOTES</p><ul>${t.profile.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div></div><div class="sidebar-section"><p class="sidebar-label">${t.categories}</p><nav class="category-list">${categoryLinks(lang, posts)}</nav><a class="all-categories" href="/${lang}/categories/">${t.allCategories} →</a></div></aside></div>`;
-  return layout({ lang, description: t.siteDescription, route: `/${lang}/`, alternate: `/${lang === 'ko' ? 'en' : 'ko'}/`, body });
+  return layout({ lang, description: t.siteDescription, route: `/${lang}/`, alternate: `/${lang === 'ko' ? 'en' : 'ko'}/`,
+    body: terminalHome(lang, entries) + `<div id="gui" tabindex="-1">
+      <div class="shell terminal-return"><a href="#terminal"><span aria-hidden="true">←</span> ${ko ? '터미널로 돌아가기' : 'Back to terminal'}</a></div>
+      ${body}</div>` });
 }
 
 function categoryIndexPage(lang, posts) {
@@ -257,6 +276,10 @@ async function build() {
   const versionHash = createHash('sha256');
   for (const name of ['hero3d.js', 'app.js', 'styles.css', 'site-tools.js', 'site-tools.css']) versionHash.update(await fs.readFile(path.join(outDir, 'assets', name)));
   assetVersion = versionHash.digest('hex').slice(0, 12);
+  await bundle({ entryPoints: [path.join(root, 'frontend/terminal.js')], outfile: path.join(outDir, 'assets/terminal.js'), bundle: true, minify: true, format: 'esm', target: ['es2022'] });
+  const terminalHash = createHash('sha256');
+  for (const file of ['terminal.js', 'terminal.css']) terminalHash.update(await fs.readFile(path.join(outDir, 'assets', file)));
+  terminalVersion = terminalHash.digest('hex').slice(0, 12);
   const all = [...await readContent('ko'), ...await readContent('en')];
   const translations = new Map(all.map((item) => [`${item.lang}:${item.data.translation_key}`, item]));
   for (const lang of ['ko', 'en']) {
