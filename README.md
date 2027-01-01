@@ -104,3 +104,11 @@ Run `node --test scripts/site-tools.test.mjs` after `npm run build` to check the
 feed, generated markup and counter contract without sending any analytics traffic.
 Run `node scripts/verify-site-tools.mjs` for browser checks using local built files
 and mocked counter responses; this also sends no real analytics traffic.
+
+## Research Trends / 최신 연구 동향
+
+Research articles use `category: "Research Trends"` and matching Korean/English files named `research-trends-<slug>.md`. Each pair also declares `research_kind` (paper/report/weekly), a stable lowercase `research_id` (canonical DOI, arXiv ID or weekly identifier), `research_source_date`, `research_verified_on`, and a non-empty `research_sources` HTTPS URL list. Both language versions contain the original links. The publication date is distinct from the original source date.
+
+For review, create a fresh `research-trends/*` branch from main, add the two source files, and open a pull request. The branch-only workflow builds the complete static site, checks existing site tests plus bilingual research metadata, URLs, category navigation, feeds and sitemap, then commits generated `docs/` to that same review branch. It never merges or publishes main. Review the source accuracy and publication suitability before merging. Do not merge if the workflow fails or generated docs are missing. Locally, run `npm ci`, `npm run build`, `node scripts/validate-research-trends.mjs` and `node --test scripts/site-tools.test.mjs`.
+
+Editorial rule: cite public primary sources and distinguish preprints from peer-reviewed work, verified facts from commentary, and author-reported results from independently reproduced results. Verify numerical denominators and evaluation limitations; skip inaccessible or ambiguous material, deduplicate by canonical reference, and exclude exploit procedures, undisclosed material, private data, and unlicensed figures. Human approval is required before publishing.
