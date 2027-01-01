@@ -67,6 +67,7 @@ const topics = {
 };
 
 const categoryInfo = {
+  'Research Trends': { slug: 'research-trends', ko: '최신 연구 동향', en: 'Research Trends' },
   'V8': { slug: 'v8', ko: 'V8', en: 'V8' },
   'STUDY/PWNABLE_AMD64': { slug: 'pwnable-amd64', ko: 'STUDY / PWNABLE_AMD64', en: 'STUDY / PWNABLE_AMD64' },
   'STUDY/CVE && Fuzzing': { slug: 'cve-fuzzing', ko: 'STUDY / CVE && Fuzzing', en: 'STUDY / CVE && Fuzzing' },

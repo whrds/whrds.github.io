@@ -1,0 +1,51 @@
+name: Build Research Trends preview
+
+on:
+  push:
+    branches:
+      - 'research-trends/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-trends-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Same-repository review branches only; never build or push to main here.
+    if: github.repository == 'whrds/whrds.github.io' && startsWith(github.ref, 'refs/heads/research-trends/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: node scripts/validate-research-trends.mjs
+      - run: node --test scripts/site-tools.test.mjs
+      - name: Commit generated docs to review branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/research-trends/* ]]
+          git add -- docs
+          if git diff --cached --quiet; then
+            echo "Generated site already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build verified research trends pages"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "HEAD:$GITHUB_REF"
