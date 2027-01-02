@@ -27,30 +27,143 @@
       <button class="icon-button" type="button" data-theme-toggle aria-label="밝은 테마로 전환">☀</button>
     </div>
   </div></header>
-  <main id="main"><article class="article-wrap article-with-toc"><header class="article-header"><div class="article-heading-copy"><p class="eyebrow">Security research notes</p><h1 id="article-start" tabindex="-1">FACET: 프로그램 의존성 정보를 활용한 AI 취약점 분류 평가</h1><p class="article-description">C/C++ 코드의 양방향 의존성 정보를 활용한 CWE 분류 성능과 일반화 한계를 정리합니다.</p><div class="article-meta"><a class="post-category" href="/ko/categories/research-trends/">최신 연구 동향</a><span>·</span><time datetime="2027-01-02">2027년 1월 2일</time><span>·</span><span>1 분 읽기</span></div></div></header><aside class="article-toc"><details data-article-toc><summary>이 글의 목차<span class="article-toc-chevron" aria-hidden="true"></span></summary><nav class="article-toc-nav" aria-label="이 글의 목차"><ol><li class="article-toc-level-0"><a href="#article-start" data-toc-link>글 처음</a></li><li class="article-toc-level-0"><a href="#section-%EC%97%B0%EA%B5%AC-%EA%B0%9C%EC%9A%94" data-toc-link>연구 개요</a></li><li class="article-toc-level-0"><a href="#section-%ED%8F%89%EA%B0%80-%EA%B2%B0%EA%B3%BC" data-toc-link>평가 결과</a></li><li class="article-toc-level-0"><a href="#section-%EA%B2%80%EC%A6%9D-%ED%95%9C%EA%B3%84" data-toc-link>검증 한계</a></li><li class="article-toc-level-0"><a href="#section-%EB%B0%A9%EC%96%B4%EC%A0%81-%EC%97%B0%EA%B5%AC-%EA%B4%80%EC%A0%90" data-toc-link>방어적 연구 관점</a></li><li class="article-toc-level-0"><a href="#section-%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C" data-toc-link>참고 자료</a></li></ol></nav></details></aside><div class="article-reading"><div class="prose"><h2 id="section-연구-개요" tabindex="-1">연구 개요</h2>
+  <main id="main"><article class="article-wrap article-with-toc"><header class="article-header"><div class="article-heading-copy"><p class="eyebrow">Security research notes</p><h1 id="article-start" tabindex="-1">FACET: 프로그램 의존성 정보를 활용한 AI 취약점 분류 평가</h1><p class="article-description">C/C++ 코드의 양방향 의존성 정보를 활용한 CWE 분류 성능과 일반화 한계를 정리합니다.</p><div class="article-meta"><a class="post-category" href="/ko/categories/research-trends/">최신 연구 동향</a><span>·</span><time datetime="2027-01-02">2027년 1월 2일</time><span>·</span><span>3 분 읽기</span></div></div></header><aside class="article-toc"><details data-article-toc><summary>이 글의 목차<span class="article-toc-chevron" aria-hidden="true"></span></summary><nav class="article-toc-nav" aria-label="이 글의 목차"><ol><li class="article-toc-level-0"><a href="#article-start" data-toc-link>글 처음</a></li><li class="article-toc-level-0"><a href="#section-%EC%97%B0%EA%B5%AC-%EC%A0%95%EB%B3%B4" data-toc-link>연구 정보</a></li><li class="article-toc-level-0"><a href="#section-1-%EC%97%B0%EA%B5%AC-%EB%B0%B0%EA%B2%BD" data-toc-link>1. 연구 배경</a></li><li class="article-toc-level-0"><a href="#section-2-%EA%B0%9C%EB%85%90%EC%A0%81-%EA%B5%AC%EC%A1%B0" data-toc-link>2. 개념적 구조</a></li><li class="article-toc-level-0"><a href="#section-3-%ED%8F%89%EA%B0%80-%EC%84%A4%EA%B3%84" data-toc-link>3. 평가 설계</a></li><li class="article-toc-level-1"><a href="#section-%EC%A7%80%ED%91%9C-macro-f1" data-toc-link>지표: Macro-F1</a></li><li class="article-toc-level-0"><a href="#section-4-%EC%A3%BC%EC%9A%94-%EA%B2%B0%EA%B3%BC" data-toc-link>4. 주요 결과</a></li><li class="article-toc-level-1"><a href="#section-%EA%B5%AC%EC%84%B1-%EC%9A%94%EC%86%8C%EC%9D%98-%EA%B8%B0%EC%97%AC%EB%8F%84" data-toc-link>구성 요소의 기여도</a></li><li class="article-toc-level-0"><a href="#section-5-%ED%95%9C%EA%B3%84%EC%99%80-%EC%98%A4%ED%83%90-%ED%95%B4%EC%84%9D" data-toc-link>5. 한계와 오탐 해석</a></li><li class="article-toc-level-0"><a href="#section-6-nas-%EB%B0%A9%EC%96%B4%EC%A0%81-%EB%B6%84%EC%84%9D%EC%97%90-%EC%A0%81%EC%9A%A9%ED%95%A0-%EB%95%8C" data-toc-link>6. NAS 방어적 분석에 적용할 때</a></li><li class="article-toc-level-1"><a href="#section-%EA%B2%B0%EB%A1%A0" data-toc-link>결론</a></li><li class="article-toc-level-0"><a href="#section-%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C" data-toc-link>참고 자료</a></li></ol></nav></details></aside><div class="article-reading"><div class="prose"><blockquote>
+<p><strong>핵심 요약</strong> — FACET은 원시 코드 텍스트 대신 프로그램의 의존성 문맥을 구조적으로 표현해 CWE 분류를 개선하는 연구입니다. 5종 CWE 평가에서 최대 Macro-F1 48.20%를 기록했으나, 이것은 실제 환경의 정탐률이나 오탐률과 같지 않습니다. 개선 폭과 절대 성능을 함께 판단하고, 바이너리·실장비 분석에 대한 별도의 평가가 필요합니다.</p>
+</blockquote>
+<h2 id="section-연구-정보" tabindex="-1">연구 정보</h2>
 <ul>
 <li>논문: <em>FACET: Leveraging Bidirectional Program Slicing and LLMs for Vulnerability Detection</em></li>
-<li>저자: Het Riteshkumar Shah, Dhruv Sharma, Arun Balaji Buduru, Pankaj Jalote</li>
-<li>공개일: 2026년 12월 27일(UTC) · arXiv 프리프린트 (동료 심사 완료 여부 미확인)</li>
-<li>원문 확인일: 2027년 1월 2일</li>
+<li>저자: Het Riteshkumar Shah, Dhruv Sharma, Arun Balaji Buduru, Pankaj Jalote (IIIT Delhi)</li>
+<li>공개: 2026년 12월 27일(UTC) · arXiv 프리프린트 (동료 심사 완료 여부 미확인)</li>
+<li>원문 확인: 2027년 1월 2일</li>
 </ul>
-<p>FACET은 프로그램 상태의 선행 의존성과 이후 영향을 나타내는 양방향 슬라이스를 결합한 코드 분류 연구입니다. 코드 전체를 단순히 모델에 전달하는 방식과 달리 구조적 문맥을 활용하는 접근법의 효과를 비교합니다.</p>
-<h2 id="section-평가-결과" tabindex="-1">평가 결과</h2>
-<p>주 평가 자료는 PrimeVul의 메모리 안전 관련 CWE 5종으로, 388개 프로젝트의 취약 함수 1,994개와 각각의 수정 버전을 포함합니다. 취약 함수 기준 시간순 테스트 분할은 201개입니다.</p>
-<ul>
-<li>5종 CWE 분류에서 5개 모델 기반 FACET의 Macro-F1은 44.95~48.20%였습니다.</li>
-<li>Qwen3-4B에서 원시 코드 미세조정의 Macro-F1은 17.70%, FACET은 48.20%였습니다. 논문이 비교한 MulVul 수치는 33.45%입니다.</li>
-<li>정상 함수와 CWE 130종을 포함한 전체 PrimeVul 평가에서 FACET은 Macro-F1 39.77%, 논문이 인용한 MulVul은 34.79%였습니다.</li>
-</ul>
-<h2 id="section-검증-한계" tabindex="-1">검증 한계</h2>
-<p>5종 CWE 평가의 표본은 불균형하며, 이는 이미 알려진 취약 함수의 분류 성능이지 전체 코드에 대한 오탐률이 아닙니다. 전체 PrimeVul 비교는 하나의 FACET 백본을 사용하며 평가 간 수치는 직접 비교할 수 없습니다. NAS 펌웨어 바이너리 및 실장비에서 동일한 성능이 검증된 것은 아닙니다.</p>
-<h2 id="section-방어적-연구-관점" tabindex="-1">방어적 연구 관점</h2>
-<p>정적 분석의 구조적 정보는 검토 대상의 분류와 우선순위 판단을 보조할 수 있습니다. 실제 운영에서는 분류 점수를 확정된 취약점으로 간주하지 않고, 정상 표본에서의 오탐과 독립적인 패치 검증 결과를 별도로 측정해야 합니다.</p>
-<p>이 글은 공개 논문의 평가 결과를 해설하며 독립 재현이나 공격 절차를 포함하지 않습니다.</p>
+<h2 id="section-1-연구-배경" tabindex="-1">1. 연구 배경</h2>
+<p>C/C++의 보안 관련 성질은 하나의 토큰이나 문장만으로 판단하기 어렵습니다. 여러 코드 위치의 의존 관계, 프로그램 상태, 제어 조건 등에 따라 같은 형태의 코드도 서로 다른 의미를 가질 수 있습니다. 따라서 원시 함수 텍스트를 모델에 그대로 입력할 경우 중요한 문맥이 주변 코드에 묻히는 문제가 생깁니다.</p>
+<p>FACET은 그 문제를 프로그램 구조 정보의 표현 방식으로 접근합니다. 연구의 핵심은 모델 자체의 크기보다는 <strong>분석에 어떤 증거를 어떤 구조로 제공하는가</strong>입니다.</p>
+<h2 id="section-2-개념적-구조" tabindex="-1">2. 개념적 구조</h2>
+<p>Program slicing은 관심 있는 프로그램 상태와 관련된 코드의 관계를 선택적으로 표현하는 개념입니다. FACET은 두 방향의 문맥을 별도로 표현한 뒤 결합해 분류합니다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>구조적 문맥 분석</td>
+<td>코드의 데이터·제어 의존성 관계를 표현</td>
+</tr>
+<tr>
+<td>역방향 문맥</td>
+<td>상태의 선행 조건을 표현</td>
+</tr>
+<tr>
+<td>순방향 문맥</td>
+<td>상태가 이후에 미치는 영향을 표현</td>
+</tr>
+<tr>
+<td>표현 결합</td>
+<td>양쪽 정보를 함께 고려</td>
+</tr>
+<tr>
+<td>CWE 분류</td>
+<td>예측한 취약점 유형을 출력</td>
+</tr>
+</tbody>
+</table>
+<p>위 표는 독자 이해를 위한 자체 설명이며 구체적인 취약점 탐색 절차나 논문 도식의 복제가 아닙니다. 연구 목적은 소스코드에 구조 정보를 제공했을 때 분류 품질이 개선되는지 검증하는 데 있습니다.</p>
+<h2 id="section-3-평가-설계" tabindex="-1">3. 평가 설계</h2>
+<p>PrimeVul의 메모리 안전 관련 주요 CWE 5종(CWE-787, 416, 125, 476, 119)을 주 평가 대상으로 했습니다. 총 388개 프로젝트, 취약 함수 1,994개 및 대응 수정 버전으로 구성되고, 취약 함수 기준 시간순 분할은 학습 1,569개·검증 224개·테스트 201개입니다.</p>
+<p>다섯 개 공개 모델 백본을 비교했으며, 원시 코드 미세조정 방식과 구조 기반 표현의 비교가 중요한 기준선입니다.</p>
+<h3 id="section-지표-macro-f1" tabindex="-1">지표: Macro-F1</h3>
+<p>Macro-F1은 각 클래스의 F1을 같은 비중으로 평균합니다. F1은 정밀도와 재현율 사이의 조화평균입니다. 클래스별 표본이 크게 불균형할 때 다수 클래스에만 높은 성능을 내는 모델을 구분하는 데 도움이 됩니다. 다만 이미 알려진 취약 함수의 <strong>유형 분류</strong> 성능과, 정상 코드를 포함하는 운영 환경의 취약 여부 판정은 다른 문제입니다.</p>
+<h2 id="section-4-주요-결과" tabindex="-1">4. 주요 결과</h2>
+<table>
+<thead>
+<tr>
+<th>평가 범위</th>
+<th>구성</th>
+<th style="text-align:right">Macro-F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CWE 5종</td>
+<td>원시 코드 미세조정, Qwen3-4B</td>
+<td style="text-align:right">17.70%</td>
+</tr>
+<tr>
+<td>CWE 5종</td>
+<td>MulVul 비교 기준</td>
+<td style="text-align:right">33.45%</td>
+</tr>
+<tr>
+<td>CWE 5종</td>
+<td>FACET, Qwen3-4B</td>
+<td style="text-align:right">48.20%</td>
+</tr>
+<tr>
+<td>전체 PrimeVul</td>
+<td>MulVul (인용 결과)</td>
+<td style="text-align:right">34.79%</td>
+</tr>
+<tr>
+<td>전체 PrimeVul</td>
+<td>FACET, Qwen3-4B</td>
+<td style="text-align:right">39.77%</td>
+</tr>
+</tbody>
+</table>
+<p>출처: 논문 표 III 및 V. 5종 분류에서 FACET의 같은 백본 대비 개선 폭은 +30.50%p입니다. 전체 PrimeVul에서 인용된 MulVul 방식과의 차이는 +4.98%p입니다. 두 범위는 라벨 공간이 다르므로 수치의 크기를 직접 비교해 어느 방식이 더 좋다고 단정하지 않습니다.</p>
+<h3 id="section-구성-요소의-기여도" tabindex="-1">구성 요소의 기여도</h3>
+<p>논문 표 IV에 따르면 5개 백본에서 양방향 결합은 더 좋은 단방향 방식 대비 Macro-F1을 2.33~4.22%p 개선했습니다. 반면 Qwen3-4B에서 대조학습 목적을 제외한 구성의 Macro-F1은 31.88%였습니다. 이는 동일한 슬라이스 표현만 도입해도 표의 전체 개선 효과가 자동으로 재현된다고 볼 수 없다는 점을 보여줍니다.</p>
+<h2 id="section-5-한계와-오탐-해석" tabindex="-1">5. 한계와 오탐 해석</h2>
+<ol>
+<li>주 평가의 테스트 표본은 클래스별 14~72개로 불균형합니다. 작은 클래스의 결과를 일반화하는 데 주의가 필요합니다.</li>
+<li>5종 분류의 최고 Macro-F1 48.20%는 기준선 대비 개선되었지만, 절대 성능만 보면 여전히 잘못된 분류가 상당히 남습니다.</li>
+<li>정상 함수를 포함한 전체 PrimeVul 비교는 하나의 FACET 백본에 한정됩니다. 이 수치만으로 특정 현장 데이터의 오탐률이나 모델의 보편적 우위를 입증할 수 없습니다.</li>
+<li>소스코드 구조 정보가 제한되는 바이너리 분석과 실행 환경 의존성이 있는 임베디드 분석은 추가 검증이 필요합니다.</li>
+</ol>
+<h2 id="section-6-nas-방어적-분석에-적용할-때" tabindex="-1">6. NAS 방어적 분석에 적용할 때</h2>
+<p>구조화된 분석 증거는 후보를 검토하는 보조 자료로 활용할 수 있지만, 유형 예측을 곧바로 실제 취약점 확정으로 변환해서는 안 됩니다. 도입 평가에서는 다음을 독립적으로 기록하는 것이 적절합니다.</p>
+<table>
+<thead>
+<tr>
+<th>평가 목적</th>
+<th>권장 지표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>유형 분류</td>
+<td>클래스별 정밀도·재현율·Macro-F1</td>
+</tr>
+<tr>
+<td>존재 여부 판단</td>
+<td>정상 표본을 포함한 FPR/TPR 및 검토량</td>
+</tr>
+<tr>
+<td>버전 변화</td>
+<td>서로 다른 버전 또는 프로젝트에서의 결과 변화</td>
+</tr>
+<tr>
+<td>검증 품질</td>
+<td>독립 확인율 및 수정 전후 판정</td>
+</tr>
+<tr>
+<td>운영 비용</td>
+<td>후보당 검토 시간과 오류 재분석 비용</td>
+</tr>
+</tbody>
+</table>
+<p>핵심 도입 판단은 AI가 제시한 분류 자체보다 그 분류를 설명하는 증거가 충분한가, 실제 분석 환경에서 별도 확인할 수 있는가입니다. 정적 근거와 동적 검증이 불일치한다면 확정이 아니라 검증 대기 상태로 유지해야 합니다.</p>
+<h3 id="section-결론" tabindex="-1">결론</h3>
+<p>FACET의 연구 결과는 구조적 문맥 정보가 취약점 유형 분류를 보완할 가능성을 보여줍니다. 다만 정확한 현장 적용을 위해서는 정상 코드를 포함한 검증, 도메인별 일반화, 독립적인 근거 확인이 필요합니다. 본 글은 공개 결과의 해설이며 독립 재현과 공격 절차를 포함하지 않습니다.</p>
 <h2 id="section-참고-자료" tabindex="-1">참고 자료</h2>
 <ul>
 <li><a href="https://arxiv.org/abs/2612.43345">논문 원문 (arXiv:2612.43345)</a></li>
-<li><a href="https://arxiv.org/html/2612.43345v1">원문 HTML v1: IV~VI절, 표 I·III·V</a></li>
+<li><a href="https://arxiv.org/html/2612.43345v1">원문 HTML v1: III~VI절, 표 I·III·IV·V</a></li>
 </ul>
 </div><aside class="subscribe-card" aria-label="새 글 구독"><div><p class="subscribe-kicker">STAY CURIOUS</p><h2>다음 기록도 함께 읽어요.</h2><p>RSS 앱에서 새 글을 받아보세요.</p></div><a class="subscribe-button" href="/ko/feed.xml" data-subscribe-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>구독</span></a></aside><div class="article-end"><a href="/ko/">← 모든 글 보기</a><a href="/en/posts/research-trends-facet-2612-43345/" hreflang="en">이 글을 영어로 읽기 →</a></div></div></article></main>
   <footer class="site-footer"><div class="shell footer-inner"><span class="footer-brand">ZZoMb1E <span>© 2027 whrds.log</span></span><span>관찰하고, 검증하고, 기록합니다.</span><div class="footer-tools"><a href="/ko/feed.xml" data-subscribe-open>RSS 구독 ↗</a></div></div></footer>
