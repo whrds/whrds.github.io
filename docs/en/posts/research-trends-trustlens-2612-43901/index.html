@@ -27,25 +27,138 @@
       <button class="icon-button" type="button" data-theme-toggle aria-label="Use light theme">☀</button>
     </div>
   </div></header>
-  <main id="main"><article class="article-wrap article-with-toc"><header class="article-header"><div class="article-heading-copy"><p class="eyebrow">Security research notes</p><h1 id="article-start" tabindex="-1">TrustLens: Do AI security findings respond to the actual fix?</h1><p class="article-description">A review of patch-pair evaluation, evidence reliability, and the limitations of self-reported confidence.</p><div class="article-meta"><a class="post-category" href="/en/categories/research-trends/">Research Trends</a><span>·</span><time datetime="2027-01-02">Jan 2, 2027</time><span>·</span><span>2 min read</span></div></div></header><aside class="article-toc"><details data-article-toc><summary>ON THIS PAGE<span class="article-toc-chevron" aria-hidden="true"></span></summary><nav class="article-toc-nav" aria-label="ON THIS PAGE"><ol><li class="article-toc-level-0"><a href="#article-start" data-toc-link>Overview</a></li><li class="article-toc-level-0"><a href="#section-research-overview" data-toc-link>Research overview</a></li><li class="article-toc-level-0"><a href="#section-evaluation-results" data-toc-link>Evaluation results</a></li><li class="article-toc-level-0"><a href="#section-validation-limitations" data-toc-link>Validation limitations</a></li><li class="article-toc-level-0"><a href="#section-defensive-research-perspective" data-toc-link>Defensive research perspective</a></li><li class="article-toc-level-0"><a href="#section-references" data-toc-link>References</a></li></ol></nav></details></aside><div class="article-reading"><div class="prose"><h2 id="section-research-overview" tabindex="-1">Research overview</h2>
+  <main id="main"><article class="article-wrap article-with-toc"><header class="article-header"><div class="article-heading-copy"><p class="eyebrow">Security research notes</p><h1 id="article-start" tabindex="-1">TrustLens: Do AI security findings respond to the actual fix?</h1><p class="article-description">A review of patch-pair evaluation, evidence reliability, and the limitations of self-reported confidence.</p><div class="article-meta"><a class="post-category" href="/en/categories/research-trends/">Research Trends</a><span>·</span><time datetime="2027-01-02">Jan 2, 2027</time><span>·</span><span>4 min read</span></div></div></header><aside class="article-toc"><details data-article-toc><summary>ON THIS PAGE<span class="article-toc-chevron" aria-hidden="true"></span></summary><nav class="article-toc-nav" aria-label="ON THIS PAGE"><ol><li class="article-toc-level-0"><a href="#article-start" data-toc-link>Overview</a></li><li class="article-toc-level-0"><a href="#section-research-information" data-toc-link>Research information</a></li><li class="article-toc-level-0"><a href="#section-1-research-question-alerts-versus-evidence" data-toc-link>1. Research question: alerts versus evidence</a></li><li class="article-toc-level-0"><a href="#section-2-evaluation-design" data-toc-link>2. Evaluation design</a></li><li class="article-toc-level-0"><a href="#section-3-evidence-and-findings" data-toc-link>3. Evidence and findings</a></li><li class="article-toc-level-0"><a href="#section-4-threats-to-validation" data-toc-link>4. Threats to validation</a></li><li class="article-toc-level-0"><a href="#section-5-defensive-application" data-toc-link>5. Defensive application</a></li><li class="article-toc-level-0"><a href="#section-conclusion" data-toc-link>Conclusion</a></li><li class="article-toc-level-0"><a href="#section-references" data-toc-link>References</a></li></ol></nav></details></aside><div class="article-reading"><div class="prose"><blockquote>
+<p><strong>Key takeaways.</strong> A high alert volume does not prove that an AI agent responds to the actual defect. TrustLens compares paired vulnerable and repaired programs, while separating alert locations. Evaluation conditions influence the measured response, and verbalized confidence does not reliably identify incorrect verdicts. Evidence review should therefore remain distinct from the model’s initial report.</p>
+</blockquote>
+<h2 id="section-research-information" tabindex="-1">Research information</h2>
 <ul>
 <li>Paper: <em>Do LLM Vulnerability Detection Agents Respond to Retrieved Evidence? A Counterfactual Audit with TrustLens</em></li>
-<li>Authors: Gaoyuan Du, Nasir U. Eisty, Siwei Cui, Xueping Li</li>
+<li>Authors: Gaoyuan Du, Nasir U. Eisty, Siwei Cui, Xueping Li (University of Tennessee, Texas A&amp;M University)</li>
 <li>Released: December 27, 2026 (UTC) · arXiv preprint (peer-review status unconfirmed)</li>
 <li>Source checked: January 2, 2027</li>
 </ul>
-<p>Counting alerts is not enough to determine whether an AI security reviewer distinguishes a repaired defect. TrustLens investigates this issue with read-only code-review agents and paired pre-fix and post-fix programs.</p>
-<h2 id="section-evaluation-results" tabindex="-1">Evaluation results</h2>
-<p>The authors audit 14 models in a study that includes 544 JitVul C/C++ pairs. None of ten systems shows a statistically detectable response in the restricted evaluation. Under the extended target-function evaluation, Opus 4.8 reports a +0.122 paired alert-rate difference over 531 pairs with both verdicts (95% paired bootstrap interval +0.07 to +0.18). This difference subtracts the post-fix alert rate from the pre-fix rate; it is neither accuracy nor the false-positive rate itself. In the extended target-function setting, self-reported confidence has AUROC values of 0.48–0.59.</p>
-<h2 id="section-validation-limitations" tabindex="-1">Validation limitations</h2>
-<p>Evaluation scope, execution conditions, and possible model changes between study periods affect interpretation. An alert elsewhere after a fix is not necessarily false. These read-only source-code results do not establish dynamic-validation performance on NAS firmware or physical devices.</p>
-<h2 id="section-defensive-research-perspective" tabindex="-1">Defensive research perspective</h2>
-<p>Record evidence, repaired code locations, and validation status independently of the alert itself. Compare pre-fix and post-fix results under consistent conditions, require independent confirmation, and avoid using model confidence as a sole approval gate.</p>
-<p>This commentary summarizes public research and does not independently reproduce experiments or disclose attack procedures.</p>
+<h2 id="section-1-research-question-alerts-versus-evidence" tabindex="-1">1. Research question: alerts versus evidence</h2>
+<p>AI code-review systems can produce compelling explanations. However, the presence of an alert does not establish whether it reflects the defect at issue or a general pattern associated with risky code. A system may report almost the same volume of findings on a repaired program as on the original. A large number of alerts then has limited evidentiary value.</p>
+<p>TrustLens asks whether removing a documented defect changes a reviewer’s verdict. This provides a different perspective from evaluating alert volume alone. A useful security-analysis report must distinguish candidate findings from evidence that supports a concrete conclusion.</p>
+<h2 id="section-2-evaluation-design" tabindex="-1">2. Evaluation design</h2>
+<p>The study compares read-only agents’ verdicts and finding locations on pre-fix and post-fix programs. This original explanatory table describes the assessment concept.</p>
+<table>
+<thead>
+<tr>
+<th>Comparison item</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pre-fix program</td>
+<td>Reference containing the recorded defect</td>
+</tr>
+<tr>
+<td>Post-fix program</td>
+<td>Comparison with that defect repaired</td>
+</tr>
+<tr>
+<td>Alert location</td>
+<td>Whether a finding concerns the repaired function</td>
+</tr>
+<tr>
+<td>Paired response</td>
+<td>Change in verdict associated with the repair</td>
+</tr>
+<tr>
+<td>Independent review</td>
+<td>Whether another reported issue is actually valid</td>
+</tr>
+</tbody>
+</table>
+<p>The paired response subtracts the post-fix alert rate from the pre-fix rate. A positive value indicates a net decline in alerts after repair, not classification accuracy. Pairs require a verdict on both versions; missing verdicts are a separate concern.</p>
+<h2 id="section-3-evidence-and-findings" tabindex="-1">3. Evidence and findings</h2>
+<p>The study includes 544 C/C++ JitVul pairs and audits 14 models. Selected systems also take part in additional evaluations covering 150 full-repository pairs, 150 post-cutoff vulnerabilities, and 99 Java pairs.</p>
+<p>Extended target-function results are summarized below (Table III, 95% paired bootstrap intervals).</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th style="text-align:right">Pairs with both verdicts</th>
+<th style="text-align:right">Paired alert difference</th>
+<th>95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opus 5.5</td>
+<td style="text-align:right">423</td>
+<td style="text-align:right">+0.482</td>
+<td>+0.43 to +0.53</td>
+</tr>
+<tr>
+<td>Opus 4.8</td>
+<td style="text-align:right">531</td>
+<td style="text-align:right">+0.122</td>
+<td>+0.07 to +0.18</td>
+</tr>
+<tr>
+<td>GPT-6 Sol</td>
+<td style="text-align:right">544</td>
+<td style="text-align:right">+0.096</td>
+<td>+0.06 to +0.13</td>
+</tr>
+<tr>
+<td>Devstral-2</td>
+<td style="text-align:right">543</td>
+<td style="text-align:right">+0.020</td>
+<td>-0.02 to +0.06</td>
+</tr>
+</tbody>
+</table>
+<p>Under the restricted evaluation, none of ten systems exhibited a statistically detectable response. The results should not be treated as general detector rankings: denominators, evaluation scope, and conditions matter.</p>
+<p>The extended target-function confidence AUROC ranges from 0.48 to 0.59 (supplementary Table S23). Values near 0.5 indicate that the confidence scores have little ability to distinguish correct from incorrect judgments. This is evidence against treating a model’s confidence as an independent validation result in the studied setting, not a universal claim about all LLM applications.</p>
+<h2 id="section-4-threats-to-validation" tabindex="-1">4. Threats to validation</h2>
+<p>Evaluation settings can change the measured response. A production assessment should document the information made available to the reviewer and the conditions under which it can use that information.</p>
+<p>An alert on a different code location after a patch may still be valid. The response to a particular documented defect and the discovery of another defect are separate outcomes. Additionally, missing verdicts may not be random. A report that omits unsuccessful sessions may give a misleading impression of robustness.</p>
+<p>Read-only source review also cannot substitute for binary analysis, emulation, or physical-device verification. The study does not establish corresponding rates on NAS products.</p>
+<h2 id="section-5-defensive-application" tabindex="-1">5. Defensive application</h2>
+<p>For an embedded-security review pipeline, consider independent quality gates instead of passing every model alert directly into a final report.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Required evidence</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Candidate</td>
+<td>An AI-reported finding</td>
+<td>Await review</td>
+</tr>
+<tr>
+<td>Evidence inspected</td>
+<td>Referenced code, location, and context checked</td>
+<td>Request independent validation</td>
+</tr>
+<tr>
+<td>Repair checked</td>
+<td>Pre/post-fix assessment and expected result recorded</td>
+<td>Mark validated or pending</td>
+</tr>
+<tr>
+<td>Uncertain</td>
+<td>Insufficient evidence or conflicting assessment</td>
+<td>Exclude from confirmed findings</td>
+</tr>
+</tbody>
+</table>
+<p>These are recommendations, not measured NAS outcomes. Raising a confidence threshold alone cannot solve an evidentiary problem. Keep version provenance, missing-verdict rates, paired outcomes, and independent reviewer judgments alongside candidate reports.</p>
+<h2 id="section-conclusion" tabindex="-1">Conclusion</h2>
+<p>The study illustrates the difference between accessing code and demonstrating that a judgment is grounded in the code. AI-generated security findings need a separate validation stage before they become confirmed results.</p>
+<p>This commentary summarizes public research; no experiments are independently reproduced and no attack procedures are provided.</p>
 <h2 id="section-references" tabindex="-1">References</h2>
 <ul>
 <li><a href="https://arxiv.org/abs/2612.43901">Original paper (arXiv:2612.43901)</a></li>
-<li><a href="https://arxiv.org/html/2612.43901v1">Full text v1: Section IV, Table III, Section VII, and Table S23</a></li>
+<li><a href="https://arxiv.org/html/2612.43901v1">Full text v1: Sections III–VII, Table III and supplementary Table S23</a></li>
 </ul>
 </div><aside class="subscribe-card" aria-label="Follow new posts"><div><p class="subscribe-kicker">STAY CURIOUS</p><h2>Keep up with the next field note.</h2><p>Get new posts in your RSS reader.</p></div><a class="subscribe-button" href="/en/feed.xml" data-subscribe-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>Subscribe</span></a></aside><div class="article-end"><a href="/en/">← View all notes</a><a href="/ko/posts/research-trends-trustlens-2612-43901/" hreflang="ko">Read this post in Korean →</a></div></div></article></main>
   <footer class="site-footer"><div class="shell footer-inner"><span class="footer-brand">ZZoMb1E <span>© 2027 whrds.log</span></span><span>Observe, verify, document.</span><div class="footer-tools"><a href="/en/feed.xml" data-subscribe-open>RSS subscribe ↗</a></div></div></footer>
