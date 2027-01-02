@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko" data-theme="dark"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FACET: 프로그램 의존성 정보를 활용한 AI 취약점 분류 평가 · whrds.log</title><meta name="description" content="C/C++ 코드의 양방향 의존성 정보를 활용한 CWE 분류 성능과 일반화 한계를 정리합니다.">
+  <meta name="theme-color" content="#101215"><link rel="canonical" href="https://whrds.github.io/ko/posts/research-trends-facet-2612-43345/">
+  <link rel="alternate" hreflang="ko" href="https://whrds.github.io/ko/posts/research-trends-facet-2612-43345/"><link rel="alternate" hreflang="en" href="https://whrds.github.io/en/posts/research-trends-facet-2612-43345/">
+  <link rel="alternate" type="application/rss+xml" title="whrds.log · KO" href="/ko/feed.xml">
+  <meta property="og:type" content="article"><meta property="og:title" content="FACET: 프로그램 의존성 정보를 활용한 AI 취약점 분류 평가 · whrds.log"><meta property="og:description" content="C/C++ 코드의 양방향 의존성 정보를 활용한 CWE 분류 성능과 일반화 한계를 정리합니다."><meta property="og:url" content="https://whrds.github.io/ko/posts/research-trends-facet-2612-43345/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css?v=98c0c0348b94"><link rel="stylesheet" href="/assets/site-tools.css?v=98c0c0348b94">
+  <script>try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#edf0f3'}}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"FACET: 프로그램 의존성 정보를 활용한 AI 취약점 분류 평가","description":"C/C++ 코드의 양방향 의존성 정보를 활용한 CWE 분류 성능과 일반화 한계를 정리합니다.","datePublished":"2027-01-02","inLanguage":"ko","url":"https://whrds.github.io/ko/posts/research-trends-facet-2612-43345/","author":{"@type":"Person","name":"whrds"}}</script>
+</head><body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/ko/" aria-label="whrds.log home"><span class="brand-mark">W_</span><span class="brand-text">whrds.log</span></a>
+    <nav class="main-nav" aria-label="주 메뉴">
+      <a href="/ko/" aria-current="page">글</a>
+      <a href="/ko/categories/">카테고리</a>
+      <a href="/ko/about/">소개</a>
+    </nav>
+    <div class="header-tools">
+      <a class="subscribe-button" href="/ko/feed.xml" data-subscribe-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>구독</span></a>
+      <div class="language-switch" aria-label="Language">
+        <a href="#" class="active" lang="ko" aria-current="true">KO</a>
+        <a href="/en/posts/research-trends-facet-2612-43345/" class="" lang="en">EN</a>
+      </div>
+      <button class="icon-button" type="button" data-theme-toggle aria-label="밝은 테마로 전환">☀</button>
+    </div>
+  </div></header>
+  <main id="main"><article class="article-wrap article-with-toc"><header class="article-header"><div class="article-heading-copy"><p class="eyebrow">Security research notes</p><h1 id="article-start" tabindex="-1">FACET: 프로그램 의존성 정보를 활용한 AI 취약점 분류 평가</h1><p class="article-description">C/C++ 코드의 양방향 의존성 정보를 활용한 CWE 분류 성능과 일반화 한계를 정리합니다.</p><div class="article-meta"><a class="post-category" href="/ko/categories/research-trends/">최신 연구 동향</a><span>·</span><time datetime="2027-01-02">2027년 1월 2일</time><span>·</span><span>1 분 읽기</span></div></div></header><aside class="article-toc"><details data-article-toc><summary>이 글의 목차<span class="article-toc-chevron" aria-hidden="true"></span></summary><nav class="article-toc-nav" aria-label="이 글의 목차"><ol><li class="article-toc-level-0"><a href="#article-start" data-toc-link>글 처음</a></li><li class="article-toc-level-0"><a href="#section-%EC%97%B0%EA%B5%AC-%EA%B0%9C%EC%9A%94" data-toc-link>연구 개요</a></li><li class="article-toc-level-0"><a href="#section-%ED%8F%89%EA%B0%80-%EA%B2%B0%EA%B3%BC" data-toc-link>평가 결과</a></li><li class="article-toc-level-0"><a href="#section-%EA%B2%80%EC%A6%9D-%ED%95%9C%EA%B3%84" data-toc-link>검증 한계</a></li><li class="article-toc-level-0"><a href="#section-%EB%B0%A9%EC%96%B4%EC%A0%81-%EC%97%B0%EA%B5%AC-%EA%B4%80%EC%A0%90" data-toc-link>방어적 연구 관점</a></li><li class="article-toc-level-0"><a href="#section-%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C" data-toc-link>참고 자료</a></li></ol></nav></details></aside><div class="article-reading"><div class="prose"><h2 id="section-연구-개요" tabindex="-1">연구 개요</h2>
+<ul>
+<li>논문: <em>FACET: Leveraging Bidirectional Program Slicing and LLMs for Vulnerability Detection</em></li>
+<li>저자: Het Riteshkumar Shah, Dhruv Sharma, Arun Balaji Buduru, Pankaj Jalote</li>
+<li>공개일: 2026년 12월 27일(UTC) · arXiv 프리프린트 (동료 심사 완료 여부 미확인)</li>
+<li>원문 확인일: 2027년 1월 2일</li>
+</ul>
+<p>FACET은 프로그램 상태의 선행 의존성과 이후 영향을 나타내는 양방향 슬라이스를 결합한 코드 분류 연구입니다. 코드 전체를 단순히 모델에 전달하는 방식과 달리 구조적 문맥을 활용하는 접근법의 효과를 비교합니다.</p>
+<h2 id="section-평가-결과" tabindex="-1">평가 결과</h2>
+<p>주 평가 자료는 PrimeVul의 메모리 안전 관련 CWE 5종으로, 388개 프로젝트의 취약 함수 1,994개와 각각의 수정 버전을 포함합니다. 취약 함수 기준 시간순 테스트 분할은 201개입니다.</p>
+<ul>
+<li>5종 CWE 분류에서 5개 모델 기반 FACET의 Macro-F1은 44.95~48.20%였습니다.</li>
+<li>Qwen3-4B에서 원시 코드 미세조정의 Macro-F1은 17.70%, FACET은 48.20%였습니다. 논문이 비교한 MulVul 수치는 33.45%입니다.</li>
+<li>정상 함수와 CWE 130종을 포함한 전체 PrimeVul 평가에서 FACET은 Macro-F1 39.77%, 논문이 인용한 MulVul은 34.79%였습니다.</li>
+</ul>
+<h2 id="section-검증-한계" tabindex="-1">검증 한계</h2>
+<p>5종 CWE 평가의 표본은 불균형하며, 이는 이미 알려진 취약 함수의 분류 성능이지 전체 코드에 대한 오탐률이 아닙니다. 전체 PrimeVul 비교는 하나의 FACET 백본을 사용하며 평가 간 수치는 직접 비교할 수 없습니다. NAS 펌웨어 바이너리 및 실장비에서 동일한 성능이 검증된 것은 아닙니다.</p>
+<h2 id="section-방어적-연구-관점" tabindex="-1">방어적 연구 관점</h2>
+<p>정적 분석의 구조적 정보는 검토 대상의 분류와 우선순위 판단을 보조할 수 있습니다. 실제 운영에서는 분류 점수를 확정된 취약점으로 간주하지 않고, 정상 표본에서의 오탐과 독립적인 패치 검증 결과를 별도로 측정해야 합니다.</p>
+<p>이 글은 공개 논문의 평가 결과를 해설하며 독립 재현이나 공격 절차를 포함하지 않습니다.</p>
+<h2 id="section-참고-자료" tabindex="-1">참고 자료</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.43345">논문 원문 (arXiv:2612.43345)</a></li>
+<li><a href="https://arxiv.org/html/2612.43345v1">원문 HTML v1: IV~VI절, 표 I·III·V</a></li>
+</ul>
+</div><aside class="subscribe-card" aria-label="새 글 구독"><div><p class="subscribe-kicker">STAY CURIOUS</p><h2>다음 기록도 함께 읽어요.</h2><p>RSS 앱에서 새 글을 받아보세요.</p></div><a class="subscribe-button" href="/ko/feed.xml" data-subscribe-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>구독</span></a></aside><div class="article-end"><a href="/ko/">← 모든 글 보기</a><a href="/en/posts/research-trends-facet-2612-43345/" hreflang="en">이 글을 영어로 읽기 →</a></div></div></article></main>
+  <footer class="site-footer"><div class="shell footer-inner"><span class="footer-brand">ZZoMb1E <span>© 2027 whrds.log</span></span><span>관찰하고, 검증하고, 기록합니다.</span><div class="footer-tools"><a href="/ko/feed.xml" data-subscribe-open>RSS 구독 ↗</a></div></div></footer>
+
+  <p class="content-notice" data-content-notice role="status" aria-live="polite" hidden>이 페이지는 본문·이미지·코드의 복사와 저장을 제한합니다.</p>
+  <p class="print-notice">whrds.log · 이 페이지의 인쇄 및 PDF 저장은 제한되어 있습니다. 블로그에서 내용을 확인해 주세요.</p>
+  <dialog class="site-dialog subscribe-dialog" id="subscribe-dialog" aria-labelledby="subscribe-title" aria-describedby="subscribe-description">
+    <div class="dialog-heading"><div><p class="subscribe-kicker">RSS / WHRDS.LOG</p><h2 id="subscribe-title">새 글 구독</h2></div><button class="dialog-close" type="button" data-dialog-close aria-label="닫기">×</button></div>
+    <p id="subscribe-description">RSS 앱에 피드를 추가하면 새 글을 모아볼 수 있어요. 원하는 언어를 선택하세요.</p>
+    <div class="feed-languages" role="group" aria-label="구독 언어"><button type="button" data-feed-language="ko" aria-pressed="true">한국어</button><button type="button" data-feed-language="en" aria-pressed="false">English</button></div>
+    <label class="feed-label" for="feed-url">RSS 주소</label>
+    <div class="feed-copy-row"><input id="feed-url" type="url" readonly spellcheck="false" value="https://whrds.github.io/ko/feed.xml" data-feed-origin="https://whrds.github.io"><button class="tool-button" type="button" data-copy-feed>주소 복사</button></div>
+    <p class="feed-status" data-feed-status role="status" aria-live="polite"></p>
+    <div class="feed-actions"><a class="tool-button" data-reader-link href="https://www.inoreader.com/?add_feed=https%3A%2F%2Fwhrds.github.io%2Fko%2Ffeed.xml" target="_blank" rel="noopener noreferrer">Inoreader에서 구독 ↗</a><a class="feed-raw-link" data-feed-link href="https://whrds.github.io/ko/feed.xml">RSS 피드 열기 ↗</a></div>
+    <p class="dialog-note">RSS 주소는 다른 구독 앱에서도 사용할 수 있어요.</p>
+  </dialog>
+  <dialog class="site-dialog image-lightbox" id="image-lightbox" aria-labelledby="image-lightbox-title">
+    <div class="image-toolbar"><h2 id="image-lightbox-title">이미지 확대</h2><div><button class="tool-button" type="button" data-image-scale aria-pressed="false">더 확대</button><button class="dialog-close" type="button" data-dialog-close aria-label="닫기">×</button></div></div>
+    <div class="image-viewport" tabindex="0" aria-label="확대 이미지, 방향키로 스크롤"><img data-lightbox-image alt="" draggable="false" hidden></div>
+    <p class="image-caption" data-image-caption></p>
+  </dialog>
+  <script src="/assets/app.js?v=98c0c0348b94" defer></script>
+  <script type="module" src="/assets/site-tools.js?v=98c0c0348b94"></script>
+</body></html>

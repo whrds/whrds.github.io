@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FACET: Evaluating AI vulnerability classification with program dependencies · whrds.log</title><meta name="description" content="A review of bidirectional dependency-aware C/C++ weakness classification and its generalization limits.">
+  <meta name="theme-color" content="#101215"><link rel="canonical" href="https://whrds.github.io/en/posts/research-trends-facet-2612-43345/">
+  <link rel="alternate" hreflang="en" href="https://whrds.github.io/en/posts/research-trends-facet-2612-43345/"><link rel="alternate" hreflang="ko" href="https://whrds.github.io/ko/posts/research-trends-facet-2612-43345/">
+  <link rel="alternate" type="application/rss+xml" title="whrds.log · EN" href="/en/feed.xml">
+  <meta property="og:type" content="article"><meta property="og:title" content="FACET: Evaluating AI vulnerability classification with program dependencies · whrds.log"><meta property="og:description" content="A review of bidirectional dependency-aware C/C++ weakness classification and its generalization limits."><meta property="og:url" content="https://whrds.github.io/en/posts/research-trends-facet-2612-43345/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css?v=98c0c0348b94"><link rel="stylesheet" href="/assets/site-tools.css?v=98c0c0348b94">
+  <script>try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#edf0f3'}}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"FACET: Evaluating AI vulnerability classification with program dependencies","description":"A review of bidirectional dependency-aware C/C++ weakness classification and its generalization limits.","datePublished":"2027-01-02","inLanguage":"en","url":"https://whrds.github.io/en/posts/research-trends-facet-2612-43345/","author":{"@type":"Person","name":"whrds"}}</script>
+</head><body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/en/" aria-label="whrds.log home"><span class="brand-mark">W_</span><span class="brand-text">whrds.log</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/en/" aria-current="page">Notes</a>
+      <a href="/en/categories/">Categories</a>
+      <a href="/en/about/">About</a>
+    </nav>
+    <div class="header-tools">
+      <a class="subscribe-button" href="/en/feed.xml" data-subscribe-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>Subscribe</span></a>
+      <div class="language-switch" aria-label="Language">
+        <a href="/ko/posts/research-trends-facet-2612-43345/" class="" lang="ko">KO</a>
+        <a href="#" class="active" lang="en" aria-current="true">EN</a>
+      </div>
+      <button class="icon-button" type="button" data-theme-toggle aria-label="Use light theme">☀</button>
+    </div>
+  </div></header>
+  <main id="main"><article class="article-wrap article-with-toc"><header class="article-header"><div class="article-heading-copy"><p class="eyebrow">Security research notes</p><h1 id="article-start" tabindex="-1">FACET: Evaluating AI vulnerability classification with program dependencies</h1><p class="article-description">A review of bidirectional dependency-aware C/C++ weakness classification and its generalization limits.</p><div class="article-meta"><a class="post-category" href="/en/categories/research-trends/">Research Trends</a><span>·</span><time datetime="2027-01-02">Jan 2, 2027</time><span>·</span><span>2 min read</span></div></div></header><aside class="article-toc"><details data-article-toc><summary>ON THIS PAGE<span class="article-toc-chevron" aria-hidden="true"></span></summary><nav class="article-toc-nav" aria-label="ON THIS PAGE"><ol><li class="article-toc-level-0"><a href="#article-start" data-toc-link>Overview</a></li><li class="article-toc-level-0"><a href="#section-research-overview" data-toc-link>Research overview</a></li><li class="article-toc-level-0"><a href="#section-evaluation-results" data-toc-link>Evaluation results</a></li><li class="article-toc-level-0"><a href="#section-validation-limitations" data-toc-link>Validation limitations</a></li><li class="article-toc-level-0"><a href="#section-defensive-research-perspective" data-toc-link>Defensive research perspective</a></li><li class="article-toc-level-0"><a href="#section-references" data-toc-link>References</a></li></ol></nav></details></aside><div class="article-reading"><div class="prose"><h2 id="section-research-overview" tabindex="-1">Research overview</h2>
+<ul>
+<li>Paper: <em>FACET: Leveraging Bidirectional Program Slicing and LLMs for Vulnerability Detection</em></li>
+<li>Authors: Het Riteshkumar Shah, Dhruv Sharma, Arun Balaji Buduru, Pankaj Jalote</li>
+<li>Released: December 27, 2026 (UTC) · arXiv preprint (peer-review status unconfirmed)</li>
+<li>Source checked: January 2, 2027</li>
+</ul>
+<p>FACET combines upstream and downstream dependency context for code classification. The study compares this structured representation with approaches that provide raw code to the model.</p>
+<h2 id="section-evaluation-results" tabindex="-1">Evaluation results</h2>
+<p>The primary PrimeVul benchmark covers five memory-safety CWE types, with 1,994 vulnerable functions from 388 projects and their corresponding fixed versions. Its chronological test split contains 201 vulnerable functions.</p>
+<ul>
+<li>Across five model backbones, FACET’s five-CWE macro F1 ranges from 44.95% to 48.20%.</li>
+<li>Qwen3-4B obtains 17.70% macro F1 with raw-code fine-tuning and 48.20% with FACET. The reported MulVul comparison is 33.45%.</li>
+<li>On full PrimeVul, which includes non-vulnerable functions and 130 CWE types, FACET reaches 39.77% macro F1 compared with the cited MulVul result of 34.79%.</li>
+</ul>
+<h2 id="section-validation-limitations" tabindex="-1">Validation limitations</h2>
+<p>The five-CWE dataset is imbalanced and its classification scores on known vulnerable functions are not whole-code false-positive rates. The full-benchmark FACET result uses one backbone; scores across these settings are not directly comparable. Equivalent performance on NAS firmware binaries or physical devices remains unestablished.</p>
+<h2 id="section-defensive-research-perspective" tabindex="-1">Defensive research perspective</h2>
+<p>Structured static-analysis context can assist classification and triage. In deployment, classification scores should not be treated as confirmed vulnerabilities. Measure false positives on benign samples and independently validate findings and fixes.</p>
+<p>This commentary summarizes public research and does not independently reproduce experiments or disclose attack procedures.</p>
+<h2 id="section-references" tabindex="-1">References</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.43345">Original paper (arXiv:2612.43345)</a></li>
+<li><a href="https://arxiv.org/html/2612.43345v1">Full text v1: Sections IV–VI, Tables I, III and V</a></li>
+</ul>
+</div><aside class="subscribe-card" aria-label="Follow new posts"><div><p class="subscribe-kicker">STAY CURIOUS</p><h2>Keep up with the next field note.</h2><p>Get new posts in your RSS reader.</p></div><a class="subscribe-button" href="/en/feed.xml" data-subscribe-open><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>Subscribe</span></a></aside><div class="article-end"><a href="/en/">← View all notes</a><a href="/ko/posts/research-trends-facet-2612-43345/" hreflang="ko">Read this post in Korean →</a></div></div></article></main>
+  <footer class="site-footer"><div class="shell footer-inner"><span class="footer-brand">ZZoMb1E <span>© 2027 whrds.log</span></span><span>Observe, verify, document.</span><div class="footer-tools"><a href="/en/feed.xml" data-subscribe-open>RSS subscribe ↗</a></div></div></footer>
+
+  <p class="content-notice" data-content-notice role="status" aria-live="polite" hidden>Copying and saving this page’s text, images, and code is restricted.</p>
+  <p class="print-notice">whrds.log · Printing and saving this page as PDF is restricted. Please read it on the blog.</p>
+  <dialog class="site-dialog subscribe-dialog" id="subscribe-dialog" aria-labelledby="subscribe-title" aria-describedby="subscribe-description">
+    <div class="dialog-heading"><div><p class="subscribe-kicker">RSS / WHRDS.LOG</p><h2 id="subscribe-title">Subscribe to new posts</h2></div><button class="dialog-close" type="button" data-dialog-close aria-label="Close">×</button></div>
+    <p id="subscribe-description">Add this feed to your RSS reader to follow new posts. Choose your preferred language.</p>
+    <div class="feed-languages" role="group" aria-label="Feed language"><button type="button" data-feed-language="ko" aria-pressed="false">한국어</button><button type="button" data-feed-language="en" aria-pressed="true">English</button></div>
+    <label class="feed-label" for="feed-url">Feed URL</label>
+    <div class="feed-copy-row"><input id="feed-url" type="url" readonly spellcheck="false" value="https://whrds.github.io/en/feed.xml" data-feed-origin="https://whrds.github.io"><button class="tool-button" type="button" data-copy-feed>Copy URL</button></div>
+    <p class="feed-status" data-feed-status role="status" aria-live="polite"></p>
+    <div class="feed-actions"><a class="tool-button" data-reader-link href="https://www.inoreader.com/?add_feed=https%3A%2F%2Fwhrds.github.io%2Fen%2Ffeed.xml" target="_blank" rel="noopener noreferrer">Subscribe in Inoreader ↗</a><a class="feed-raw-link" data-feed-link href="https://whrds.github.io/en/feed.xml">Open RSS feed ↗</a></div>
+    <p class="dialog-note">This feed URL works with other RSS readers too.</p>
+  </dialog>
+  <dialog class="site-dialog image-lightbox" id="image-lightbox" aria-labelledby="image-lightbox-title">
+    <div class="image-toolbar"><h2 id="image-lightbox-title">Image viewer</h2><div><button class="tool-button" type="button" data-image-scale aria-pressed="false">Zoom in</button><button class="dialog-close" type="button" data-dialog-close aria-label="Close">×</button></div></div>
+    <div class="image-viewport" tabindex="0" aria-label="Enlarged image, use arrow keys to scroll"><img data-lightbox-image alt="" draggable="false" hidden></div>
+    <p class="image-caption" data-image-caption></p>
+  </dialog>
+  <script src="/assets/app.js?v=98c0c0348b94" defer></script>
+  <script type="module" src="/assets/site-tools.js?v=98c0c0348b94"></script>
+</body></html>
